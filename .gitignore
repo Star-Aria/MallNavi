@@ -39,14 +39,24 @@ migrate_working_dir/
 /web/
 /windows/
 
-# 忽略整个 Unity 项目
-/unity/
-
-# 但保留 Unity 的 Scripts 目录
-!/unity/MallNavi2/
-!/unity/MallNavi2/Assets/
-!/unity/MallNavi2/Assets/Scripts/
-!/unity/MallNavi2/Assets/Scripts/**
+#Unity
+unity/MallNavi2/Library/
+unity/MallNavi2/Logs/
+unity/MallNavi2/obj/
+unity/MallNavi2/Builds/
+unity/MallNavi2/ProjectSettings/
+unity/MallNavi2/UserSettings/
+unity/MallNavi2/.vs/
+unity/MallNavi2/Assets/AIChatTookit/
+unity/MallNavi2/Assets/FlutterUnityIntegration/
+unity/MallNavi2/Assets/Front/
+unity/MallNavi2/Assets/Samples~/
+unity/MallNavi2/Assets/Scenes/
+unity/MallNavi2/Assets/Supercyan Character Pack Free Sample/
+unity/MallNavi2/Assets/TextMesh Pro/
+unity/MallNavi2/Assets/UI/
+unity/MallNavi2/Assets/unity-chan!/
+unity/MallNavi2/Assets/XR/
 
 # Symbolication related
 app.*.symbols
