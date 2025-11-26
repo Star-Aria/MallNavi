@@ -52,7 +52,7 @@ public class MapLoader : MonoBehaviour
 
             WalkableArea area = new WalkableArea(id, floor, polygon);
             areas.Add(area);
-            Debug.Log($"Loaded area: {id}, floor: {floor}, points: {polygon.Count}");
+            //Debug.Log($"Loaded area: {id}, floor: {floor}, points: {polygon.Count}");
         }
     }
 

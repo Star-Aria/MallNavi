@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.UIElements.Experimental;
 
 public class PathDrawer : MonoBehaviour
 {
@@ -11,6 +12,7 @@ public class PathDrawer : MonoBehaviour
     public string endId;
     public LineRenderer lineRenderer;
     public NavigationPath navigationPath;
+    public StoreLocator storeLocator;
 
     public TMP_InputField startInput;
     public TMP_InputField endInput;
@@ -31,6 +33,7 @@ public class PathDrawer : MonoBehaviour
     private float callStartCompassHeading;
 
     public PathFollower characterFollower;
+    public PathFollower characterFollower1;
 
     void Start()
     {
@@ -38,15 +41,12 @@ public class PathDrawer : MonoBehaviour
         Input.compass.enabled = true;
         Input.location.Start(); // 必须启动位置服务才能启用指南针
 
-        if (callStartButton != null)
-        {
-            callStartButton.onClick.AddListener(CallStart);
-        }
-        if (callEndButton != null)
-        {
-            callEndButton.onClick.AddListener(CallEnd);
-        }
+
         directionInput.text=targetRealWorldDirection.ToString();
+
+        EventManager.OnEventCallStart += CallStart;
+        EventManager.OnEventCallEnd += CallEnd;
+
     }
     void UpdatePathAndApplyAlignment()
     {
@@ -63,13 +63,13 @@ public class PathDrawer : MonoBehaviour
         callStartCamPos = mainCamera.position;
         callStartCamForward = mainCamera.forward;
         callStartCompassHeading = Input.compass.trueHeading;
-        //return callStartCompassHeading.ToString();
+        EventManager.SetHeading(callStartCompassHeading); 
     }
 
     // 模拟大模型调用返回
-    public void CallEnd()
+    public void CallEnd(string startID)
     {
-        //startInput.text = startID; // 设置起点ID输入框;
+        startInput.text = startID; // 设置起点ID输入框;
         // 对齐地图（加上位移修正）
         ApplyAlignmentFromStart();
         UpdatePath();
@@ -132,6 +132,10 @@ public class PathDrawer : MonoBehaviour
         if (characterFollower != null)
         {
             characterFollower.SetPath(points);
+        }
+        if (characterFollower1 != null)
+        {
+            characterFollower1.SetPath(points);
         }
     }
 

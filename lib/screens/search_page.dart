@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/store.dart';
 import '../models/walkable_area.dart';
 import 'home_page.dart'; 
+import 'dart:ui'; 
 
 // 搜索页面
 class SearchPage extends StatefulWidget {
@@ -15,9 +16,10 @@ class _SearchPageState extends State<SearchPage> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   
-  List<String> searchHistory = ['星巴克', 'DIOR', 'CHANEL'];
+  static List<String> searchHistory = ['星巴克', 'DIOR', 'CHANEL'];
   List<Store> searchResults = [];
   bool isSearching = false;
+  bool isLoading = false;
 
   @override
   void initState() {
@@ -63,147 +65,225 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   // 搜索头部
-Widget _buildSearchHeader() {
-  return Container(
-    padding: const EdgeInsets.all(12), // 减小padding
-    child: Row(
-      children: [
-        // 返回按钮 
-        GestureDetector(
-          onTap: () {
-            Navigator.pop(context);
-          },
-          child: Container(
-            padding: const EdgeInsets.all(6), // 减小padding
-            decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(6), // 减小圆角
-            ),
-            child: const Icon(
-              Icons.arrow_back,
-              color: Colors.white,
-              size: 20, // 缩小图标
-            ),
-          ),
-        ),
-        const SizedBox(width: 8), // 减小间距
-        
-        // 搜索输入框
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8), // 减小padding
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.9),
-              borderRadius: BorderRadius.circular(20), // 减小圆角
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.edit, color: Colors.grey, size: 16), // 缩小图标
-                const SizedBox(width: 6),
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    focusNode: _focusNode,
-                    style: const TextStyle(fontSize: 14), // 缩小字体
-                    decoration: const InputDecoration(
-                      hintText: 'Search...',
-                      hintStyle: TextStyle(fontSize: 14), // 缩小提示文字
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 8), // 减小内边距
-                      isDense: true, // 使输入框更紧凑
-                    ),
-                    onChanged: (value) {
-                      setState(() {
-                        // 可以在这里实现实时搜索
-                      });
-                    },
-                  ),
-                ),
-                const Icon(Icons.camera_alt, color: Colors.grey, size: 16), // 缩小图标
-                const SizedBox(width: 6),
-                const Icon(Icons.mic, color: Colors.grey, size: 16), // 缩小图标
-              ],
-            ),
-          ),
-        ),
-        
-        const SizedBox(width: 8), // 减小间距
-        
-        // 搜索按钮 - 缩小版本
-        GestureDetector(
-          onTap: () {
-            _performSearch();
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), // 减小padding
-            decoration: BoxDecoration(
-              color: Colors.blue,
-              borderRadius: BorderRadius.circular(16), // 减小圆角
-            ),
-            child: const Text(
-              '搜索',
-              style: TextStyle(
+  Widget _buildSearchHeader() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          // 返回按钮 
+          GestureDetector(
+            onTap: () {
+              Navigator.pop(context);
+            },
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Icon(
+                Icons.arrow_back,
                 color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 12, // 缩小字体
+                size: 18,
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
-}
+          const SizedBox(width: 8),
+          
+          // 搜索输入框
+          Flexible(
+            flex: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.9),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.edit, color: Colors.grey, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      focusNode: _focusNode,
+                      style: const TextStyle(fontSize: 14),
+                      decoration: const InputDecoration(
+                        hintText: 'Search...',
+                        hintStyle: TextStyle(fontSize: 14),
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(vertical: 8),
+                        isDense: true,
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          // 可以在这里实现实时搜索
+                        });
+                      },
+                      onSubmitted: (value) {
+                        _performSearch();
+                      },
+                    ),
+                  ),
+                  const Icon(Icons.camera_alt, color: Colors.grey, size: 16),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.mic, color: Colors.grey, size: 16),
+                ],
+              ),
+            ),
+          ),
+          
+          const SizedBox(width: 8),
+          
+          // 搜索按钮 
+          GestureDetector(
+            onTap: _performSearch,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.blue,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Text(
+                '搜索',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   // 执行搜索
-  void _performSearch() {
+  void _performSearch() async {
     final query = _searchController.text.trim();
-    if (query.isEmpty) return;
+    if (query.isEmpty) {
+      _showSnackBar('请输入搜索内容');
+      return;
+    }
+    
+    print('🔍 开始搜索: "$query"');
+    
+    // 判断是否为店铺名称查询
+    bool isStoreNameQuery = _isStoreNameQuery(query);
     
     setState(() {
       isSearching = true;
-      searchResults = StoreData.searchStores(query);
-      
-      // 添加到搜索历史
-      if (!searchHistory.contains(query)) {
-        searchHistory.insert(0, query);
-        if (searchHistory.length > 10) {
-          searchHistory.removeLast();
-        }
-      }
+      // 只有自然语言查询才显示加载状态
+      isLoading = !isStoreNameQuery;
+      searchResults = [];
+      print('📝 搜索状态已更新: isSearching=true, isLoading=$isLoading, searchResults已清空');
     });
+    
+    try {
+      // 使用智能搜索（优先使用AI，失败则降级到本地智能搜索）
+      print('🤖 调用 StoreData.intelligentSearch...');
+      final results = await StoreData.intelligentSearch(query, useAI: true);
+      print('✅ 搜索返回 ${results.length} 个结果');
+      print('📋 结果列表: ${results.map((s) => s.name).take(3).join(", ")}${results.length > 3 ? "..." : ""}');
+      
+      setState(() {
+        searchResults = List<Store>.from(results);
+        isLoading = false;
+        print('📝 UI已更新: searchResults.length=${searchResults.length}, isLoading=false');
+        
+        // 添加到搜索历史
+        if (!searchHistory.contains(query)) {
+          searchHistory.insert(0, query);
+          if (searchHistory.length > 10) {
+            searchHistory.removeLast();
+          }
+        }
+      });
+      
+      // 显示搜索结果反馈
+      if (results.isEmpty) {
+        print('⚠️ 结果为空，显示提示');
+        _showSnackBar('没有找到相关店铺，试试其他关键词吧');
+      } else {
+        print('✅ 显示成功消息');
+        _showSnackBar('找到 ${results.length} 个相关店铺');
+      }
+      
+    } catch (e) {
+      print('❌ 搜索错误: $e');
+      setState(() {
+        isLoading = false;
+        // 出错时使用原有的简单搜索作为最后的后备
+        searchResults = StoreData.searchStores(query);
+      });
+      _showSnackBar('搜索出现问题，已为您显示基础搜索结果');
+    }
   }
 
-  // 在_SearchPageState类中修改搜索结果显示
+  // 判断是否为店铺名称查询
+  bool _isStoreNameQuery(String query) {
+    String lowerQuery = query.toLowerCase().trim();
+    
+    // 定义常见的自然语言关键词
+    List<String> naturalLanguageKeywords = [
+      // 中文关键词
+      '化妆', '美妆', '护肤', '女装', '男装', '服装', '时尚', '餐厅', '美食', 
+      '咖啡', '书店', '阅读', '珠宝', '首饰', '运动', '健身', '数码', '电子',
+      '儿童', '玩具', '奢侈', '家居', '超市', '电影', '银行',
+      // 场景词汇
+      '工作', '安静', '学习', '约会', '购物', '休闲', '吃饭', '买礼物', '娱乐', '取钱',
+      '可以', '哪里', '想要', '需要', '推荐', '找', '买', '去',
+      // 英文关键词
+      'beauty', 'cosmetic', 'fashion', 'restaurant', 'coffee', 'cafe', 'book',
+      'jewelry', 'sport', 'digital', 'luxury', 'home', 'cinema', 'bank'
+    ];
+    
+    // 如果查询包含自然语言关键词，则不是店铺名称查询
+    for (String keyword in naturalLanguageKeywords) {
+      if (lowerQuery.contains(keyword)) {
+        return false;
+      }
+    }
+    
+    // 检查是否为纯品牌名称（通常较短且不包含描述性词汇）
+    if (lowerQuery.length <= 10 && !lowerQuery.contains(' ')) {
+      return true;
+    }
+    
+    // 默认认为是店铺名称查询
+    return true;
+  }
+
+  // 显示提示信息
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+        backgroundColor: Colors.black54,
+      ),
+    );
+  }
+
+  // 搜索结果
 Widget _buildSearchResults() {
   return Container(
     padding: const EdgeInsets.all(16),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // 添加头部状态显示
         Row(
           children: [
-            Text(
-              '搜索结果 (${searchResults.length})',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            const Spacer(),
-            GestureDetector(
-              onTap: () {
-                setState(() {
-                  isSearching = false;
-                  searchResults.clear();
-                });
-              },
-              child: const Text(
-                '返回',
-                style: TextStyle(
+            Expanded(
+              child: Text(
+                isLoading ? '正在搜索...' : '搜索结果 (${searchResults.length})',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
                   color: Colors.white,
-                  fontSize: 16,
                 ),
               ),
             ),
@@ -211,78 +291,191 @@ Widget _buildSearchResults() {
         ),
         const SizedBox(height: 16),
         
+        // 优化：使用三元运算符而不是 if-else，减少 widget 重建
         Expanded(
-          child: searchResults.isEmpty
+          child: isLoading
               ? const Center(
-                  child: Text(
-                    '没有找到相关店铺',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
                   ),
                 )
-              : ListView.builder(
-                  itemCount: searchResults.length,
-                  itemBuilder: (context, index) {
-                    final store = searchResults[index];
-                    // 计算最近的可行走区域
-                    final nearestArea = WalkableAreaData.findNearestWalkableArea(store.id);
-                    
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.3),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          store.name,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${store.floor}楼 · 编号: ${store.id}',
-                              style: const TextStyle(color: Colors.white70),
-                            ),
-                            if (nearestArea != null)
-                              Text(
-                                '最近可行走区域: $nearestArea',
-                                style: const TextStyle(
-                                  color: Colors.greenAccent,
-                                  fontSize: 12,
-                                ),
-                              ),
-                          ],
-                        ),
-                        trailing: const Icon(
-                          Icons.arrow_forward_ios,
+              : searchResults.isEmpty
+                  ? const Center(
+                      child: Text(
+                        '没有找到相关店铺',
+                        style: TextStyle(
                           color: Colors.white,
+                          fontSize: 16,
                         ),
-                        onTap: () {
-                          // 使用 pushAndRemoveUntil 确保正确的导航栈
-                          Navigator.pushAndRemoveUntil(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => HomePage(
-                                targetStore: store,
-                                targetFloor: store.floor,
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: searchResults.length,
+                      itemBuilder: (context, index) {
+                        final store = searchResults[index];
+                        final nearestArea = WalkableAreaData.findNearestWalkableArea(store.id);
+                        
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Colors.white.withOpacity(0.2),
+                                Colors.white.withOpacity(0.1),
+                              ],
+                            ),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.3),
+                              width: 1,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                leading: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: const Color.fromARGB(255, 22, 179, 247).withOpacity(0.5),
+                                    borderRadius: BorderRadius.circular(8),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.15),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                      BoxShadow(
+                                        color: const Color.fromARGB(255, 22, 179, 247).withOpacity(0.3),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(
+                                    Icons.store,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                ),
+                                title: Text(
+                                  store.name,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${store.floor}楼 · 编号: ${store.id}',
+                                      style: const TextStyle(
+                                        color: Color.fromARGB(203, 255, 255, 255),
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                    if (store.type2.isNotEmpty)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 2),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                          decoration: BoxDecoration(
+                                            color: const Color.fromARGB(255, 0, 157, 255).withOpacity(0.5),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Text(
+                                            store.type2,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 9,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    if (nearestArea != null)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 2),
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.location_on,
+                                              size: 11,
+                                              color: Colors.greenAccent.withOpacity(0.8),
+                                            ),
+                                            const SizedBox(width: 3),
+                                            Expanded(
+                                              child: Text(
+                                                '可行走区域: $nearestArea',
+                                                style: TextStyle(
+                                                  color: Colors.greenAccent.withOpacity(0.8),
+                                                  fontSize: 10,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                trailing: Container(
+                                  width: 28,
+                                  height: 28,
+                                  decoration: BoxDecoration(
+                                    color: const Color.fromARGB(255, 0, 170, 255).withOpacity(0.5),
+                                    borderRadius: BorderRadius.circular(14),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.15),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                      BoxShadow(
+                                        color: const Color.fromARGB(255, 0, 170, 255).withOpacity(0.3),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(
+                                    Icons.arrow_forward_ios,
+                                    color: Colors.white,
+                                    size: 14,
+                                  ),
+                                ),
+                                onTap: () {
+                                  Navigator.pushAndRemoveUntil(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => HomePage(
+                                        targetStore: store,
+                                        targetFloor: store.floor,
+                                      ),
+                                    ),
+                                    (route) => false,
+                                  );
+                                },
                               ),
                             ),
-                            (route) => false,  // 清除所有之前的路由
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
+                          ),
+                        );
+                      },
+                    ),
         ),
       ],
     ),
@@ -296,62 +489,125 @@ Widget _buildSearchResults() {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '搜索历史',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+          Row(
+            children: [
+              const Text(
+                '搜索历史',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              const Spacer(),
+              if (searchHistory.isNotEmpty)
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      searchHistory.clear();
+                    });
+                  },
+                  child: Text(
+                    '清空',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.7),
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 16),
           
-          // 历史记录标签 - 恢复原设计
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: searchHistory.map((item) {
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _searchController.text = item;
-                  });
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        item,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
+          // 历史记录标签
+          if (searchHistory.isNotEmpty)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: searchHistory.map((item) {
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _searchController.text = item;
+                    });
+                    _performSearch();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.history,
+                          size: 14,
+                          color: Colors.white.withOpacity(0.7),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            searchHistory.remove(item);
-                          });
-                        },
-                        child: const Icon(
-                          Icons.close,
-                          color: Colors.white,
-                          size: 16,
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            item,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 6),
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              searchHistory.remove(item);
+                            });
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            child: Icon(
+                              Icons.close,
+                              color: Colors.white.withOpacity(0.7),
+                              size: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            }).toList(),
-          ),
+                );
+              }).toList(),
+            )
+          else
+            Center(
+              child: Column(
+                children: [
+                  const SizedBox(height: 40),
+                  Icon(
+                    Icons.search,
+                    size: 48,
+                    color: Colors.white.withOpacity(0.5),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    '暂无搜索历史',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.7),
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '试试搜索"星巴克"、"化妆品"或"女装"',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.5),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
