@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:ui';
 import '../models/store.dart';
 import 'package:flutter_unity_widget/flutter_unity_widget.dart';
+import 'ar_settings_page.dart'; 
 
 class ARNavigationPage extends StatefulWidget {
   final Store targetStore;
@@ -17,12 +18,11 @@ class ARNavigationPage extends StatefulWidget {
 }
 
 class _ARNavigationPageState extends State<ARNavigationPage> {
-  bool _showSettings = false;
   bool _digitalHumanEnabled = true;
   bool _isVoiceMode = true;
   bool _showViewfinder = false;
-  bool _isRecording = false;  // ✅ 新增：录音状态
-  bool _isUnityLoading = true;  // ✅ 新增：Unity加载状态
+  bool _isRecording = false;  // 录音状态
+  bool _isUnityLoading = true;  // Unity加载状态
   final TextEditingController _textController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   
@@ -34,10 +34,10 @@ class _ARNavigationPageState extends State<ARNavigationPage> {
     super.initState();
     print('🟢 AR导航页面初始化，_isUnityLoading = true');
     
-    // ✅ 4秒后隐藏加载遮罩（足够覆盖Unity启动画面）
-    Future.delayed(const Duration(seconds: 4), () {
+    // ✅ 3秒后隐藏加载遮罩（足够覆盖Unity启动画面）
+    Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
-        print('🔴 4秒到，隐藏加载遮罩');
+        print('🔴 3秒到，隐藏加载遮罩');
         setState(() {
           _isUnityLoading = false;
         });
@@ -180,6 +180,7 @@ class _ARNavigationPageState extends State<ARNavigationPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,  // ✅ 防止键盘弹出时界面上移
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -206,10 +207,6 @@ class _ARNavigationPageState extends State<ARNavigationPage> {
               
               // 右上角设置按钮
               _buildSettingsButton(),
-              
-              // 设置弹窗
-              if (_showSettings)
-                _buildSettingsDialog(),
               
               // 获取位置按钮
               _buildLocationButton(),
@@ -327,10 +324,19 @@ class _ARNavigationPageState extends State<ARNavigationPage> {
       right: 16,
       top: 16,
       child: GestureDetector(
-        onTap: () {
-          setState(() {
-            _showSettings = !_showSettings;
-          });
+        onTap: () async {
+          // ✅ 跳转到设置页面
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ARSettingsPage(
+                digitalHumanEnabled: _digitalHumanEnabled,
+                onDigitalHumanChanged: (enabled) {
+                  _toggleDigitalHuman(enabled);
+                },
+              ),
+            ),
+          );
         },
         child: Container(
           padding: const EdgeInsets.all(8),
@@ -372,110 +378,16 @@ class _ARNavigationPageState extends State<ARNavigationPage> {
     );
   }
 
-  // 设置弹窗
-  Widget _buildSettingsDialog() {
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _showSettings = false;
-        });
-      },
-      child: Container(
-        color: Colors.transparent,
-        child: Stack(
-          children: [
-            Positioned(
-              right: 60, 
-              top: 20,
-              child: GestureDetector(
-                onTap: () {}, // 阻止点击弹窗内部时关闭
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,  
-                  children: [
-                    // 弹窗主体
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Colors.white.withOpacity(0.9),
-                            Colors.white.withOpacity(0.85),
-                          ],
-                        ),
-                        border: Border.all(
-                          color: Colors.white.withOpacity(0.3),
-                          width: 1,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.15),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Text(
-                                '数字人',
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Transform.scale(
-                                scale: 0.7,
-                                child: Switch(
-                                  value: _digitalHumanEnabled,
-                                  onChanged: (value) {
-                                    _toggleDigitalHuman(value);  // ✅ 修改：使用新的切换函数
-                                  },
-                                  activeColor: const Color.fromARGB(255, 0, 255, 13),
-                                  inactiveThumbColor: Colors.grey[400],
-                                  inactiveTrackColor: Colors.grey[300],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    // 小三角指示器
-                    CustomPaint(
-                      painter: TrianglePainter(),
-                      size: const Size(6, 12),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 获取位置按钮
+    // 获取位置按钮
   Widget _buildLocationButton() {
     return Positioned(
-      right: 16,
-      bottom: 140,  // 调整位置，避免被输入框遮挡
+      bottom: 250,
+      right: 165,
       child: GestureDetector(
         onTap: _showViewfinderTemporarily,
         child: Container(
-          width: 50,
-          height: 50,
+          width: 58,
+          height: 58,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
@@ -501,10 +413,26 @@ class _ARNavigationPageState extends State<ARNavigationPage> {
           child: ClipOval(
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: const Icon(
-                Icons.camera_alt,
-                color: Colors.white,
-                size: 24,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.location_on,
+                    color: const Color.fromARGB(255, 255, 73, 73),
+                    size: 28,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '获取\n位置',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 8,
+                      height: 1.0,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -515,8 +443,11 @@ class _ARNavigationPageState extends State<ARNavigationPage> {
 
   // 底部对话栏
   Widget _buildChatBar() {
+    // ✅ 获取键盘高度，让输入框跟随键盘上移
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    
     return Positioned(
-      bottom: 5,
+      bottom: 5 + keyboardHeight,  // ✅ 加上键盘高度
       left: 5,
       right: 5,
       child: Container(
