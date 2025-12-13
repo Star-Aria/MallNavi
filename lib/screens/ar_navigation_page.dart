@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:ui';
 import '../models/store.dart';
 import 'package:flutter_unity_widget/flutter_unity_widget.dart';
+import '../models/walkable_area.dart';  
 import 'ar_settings_page.dart'; 
 
 class ARNavigationPage extends StatefulWidget {
@@ -57,8 +58,12 @@ class _ARNavigationPageState extends State<ARNavigationPage> {
     _unityController = controller;
     print('✅ Unity控制器已创建');
     
-    // 发送目标店铺信息给Unity
-    _sendUnityMessage('OnNavigationTargetSet', widget.targetStore.id);
+    // 查找距离目标店铺最近的可行走区域ID
+    String? nearestWalkableAreaId = WalkableAreaData.findNearestWalkableArea(widget.targetStore.id);
+    
+    // 发送最近可行走区域ID给Unity（如果找不到则发送空字符串）
+    _sendUnityMessage('OnNavigationTargetSet', nearestWalkableAreaId ?? '');
+    print('📍 目标店铺: ${widget.targetStore.id}, 最近可行走区域: $nearestWalkableAreaId');
   }
 
   // ✅ 处理Unity发来的消息
